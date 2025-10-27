@@ -1,0 +1,31 @@
+function [assigned_cluster] = classify_D(input1, input2, input3, input4)
+load 20250310_GAUSSIAN_train_data1.mat
+load 20250310_GAUSSIAN_train_data3.mat
+load 20250310_GAUSSIAN_train_data4.mat
+load 20250310_GAUSSIAN_test_data1_1.mat
+load 20250310_GAUSSIAN_test_data4_4.mat
+load 20250310_GAUSSIAN_test_data3_3.mat
+
+X1 = [res1; res2]; % 簇1
+X1(:, 5) = [];     
+X2 = [res5; res6]; % 簇2
+X2(:, 5) = [];     
+X3 = [res7; res8]; % 簇3
+X3(:, 5) = [];
+
+K = 3;
+C = zeros(K, size(X1, 2));
+% 计算每个簇的质心
+C(1, :) = mean(X1, 1); 
+C(2, :) = mean(X2, 1);  
+C(3, :) = mean(X3, 1);  
+new_data = [input1, input2, input3, input4];
+% 计算new_data到每个质心的欧几里得距离
+dist = pdist2(new_data, C, 'euclidean');  
+
+% 分配到最近簇
+[~, assigned_cluster] = min(dist, [], 2);
+
+% 显示结果
+disp('新数据分配的簇:');
+disp(assigned_cluster);
