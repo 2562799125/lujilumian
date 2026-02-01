@@ -1,0 +1,70 @@
+
+/* --- Interactive Elements Feedback --- */
+button, .tab-btn, .nav-btn, .clickable {
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.2s ease;
+    user-select: none; /* Prevent text selection on double click */
+}
+
+button:active, .tab-btn:active, .nav-btn:active, .clickable:active {
+    transform: scale(0.95);
+    opacity: 0.9;
+}
+
+/* Ensure chart containers don't block interaction */
+canvas {
+    pointer-events: auto;
+}
+
+/* --- Custom Map Markers --- */
+.custom-pin {
+    width: 24px;
+    height: 32px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy effect */
+    transform-origin: bottom center;
+}
+
+.custom-pin::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 4px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 50%;
+    filter: blur(2px);
+    z-index: -1;
+}
+
+.custom-pin svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+}
+
+.custom-pin:hover {
+    transform: scale(1.2) translateY(-5px);
+    z-index: 999 !important;
+}
+
+.custom-pin.active {
+    transform: scale(1.3) translateY(-8px);
+    z-index: 1000 !important;
+}
+
+/* Pin Colors */
+.pin-high path { fill: #ef4444; stroke: #7f1d1d; stroke-width: 1px; }
+.pin-medium path { fill: #eab308; stroke: #713f12; stroke-width: 1px; }
+.pin-low path { fill: #22c55e; stroke: #14532d; stroke-width: 1px; }
+
+/* Mobile Optimization */
+@media (max-width: 768px) {
+    .custom-pin {
+        width: 32px; /* Larger touch target */
+        height: 42px;
+    }
+}

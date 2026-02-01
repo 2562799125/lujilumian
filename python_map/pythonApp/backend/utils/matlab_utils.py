@@ -9,6 +9,7 @@ import json
 import tempfile
 import subprocess
 import logging
+import shutil
 
 # 配置日志
 logger = logging.getLogger(__name__)
@@ -24,8 +25,34 @@ def run_matlab_script(script_name, input_params):
     Returns:
         dict: MATLAB脚本的输出结果
     """
+    # 检查MATLAB是否存在
+    if not shutil.which('matlab'):
+        logger.warning(f"MATLAB executable not found. Running {script_name} in simulation mode.")
+        
+        # 模拟计算结果 (仅用于开发环境测试)
+        try:
+            h = float(input_params.get('height', 60))
+            # 简单的模拟公式
+            simulated_result = 0.0
+            if 'Q' in script_name: # 峰值流量
+                # 粗略模拟: Q ~ H^2.5 (仅示例)
+                simulated_result = 100 * (h ** 1.5)
+            elif 'T' in script_name: # 溃决历时
+                simulated_result = 1.0 + (h / 100.0)
+            
+            # 根据同质/异质调整模拟结果
+            dam_type = input_params.get('dam_type', '')
+            if dam_type == 'homo':
+                simulated_result *= 0.95
+            elif dam_type == 'hetero':
+                simulated_result *= 1.05
+
+            return {"result": simulated_result, "status": "simulated"}
+        except Exception as e:
+            return {"error": f"Simulation failed: {str(e)}"}
+
     # 创建临时文件来存储输入参数
-    with tempfile.NamedTemporaryFile(suffix='.json', delete=False) as temp_file:
+    with tempfile.NamedTemporaryFile(suffix='.json', delete=False, mode='w+') as temp_file:
         temp_input_path = temp_file.name
         json.dump(input_params, temp_file)
     
@@ -52,7 +79,8 @@ def run_matlab_script(script_name, input_params):
         f"input2 = input_data.width; "
         f"input3 = input_data.volume; "
         f"input4 = input_data.material_value; "
-        f"result = {script_name}(input1, input2, input3, input4); "
+        f"try; input5 = input_data.dam_type; catch; input5 = ''; end; "
+        f"result = {script_name}(input1, input2, input3, input4, input5); "
         f"fileID = fopen('{temp_output_path}', 'w'); "
         f"fprintf(fileID, '%f', result); "
         f"fclose(fileID); "

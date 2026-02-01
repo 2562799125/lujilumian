@@ -14,8 +14,21 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 # 配置路径
-INPUT_DIR = Path(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))) / "myFloodRoutingSys" / "dam" / "input"
-INPUT_FILE = "params.xlsx"
+# Navigate up from backend/utils/data_utils.py -> backend/utils -> backend -> pythonApp -> python_map
+INPUT_DIR = Path(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))) / "myFloodRoutingSys" / "dam" / "input"
+
+# Known coordinates for specific cases (since they are not in the Excel files)
+KNOWN_LOCATIONS = {
+    '丹巴梅龙沟': {'lat': 30.9810, 'lon': 102.0250, 'risk': 'high'},
+    '泸定县烂田湾': {'lat': 29.5909, 'lon': 102.1797, 'risk': 'medium'},
+    '唐家山堰塞坝': {'lat': 31.8467, 'lon': 104.4272, 'risk': 'high'},
+    '唐家山': {'lat': 31.8467, 'lon': 104.4272, 'risk': 'high'},
+    '白格': {'lat': 31.08, 'lon': 98.70, 'risk': 'high'},
+    '白格1103': {'lat': 31.08, 'lon': 98.70, 'risk': 'high'},
+    '色东普': {'lat': 29.76, 'lon': 94.92, 'risk': 'high'},
+    '易贡': {'lat': 30.09, 'lon': 94.94, 'risk': 'high'},
+    '红石岩': {'lat': 27.35, 'lon': 103.38, 'risk': 'high'}
+}
 
 def get_case_data():
     """
@@ -25,45 +38,108 @@ def get_case_data():
         list: 案例数据列表
     """
     try:
-        if INPUT_FILE and (INPUT_DIR / INPUT_FILE).exists():
-            # 加载数据
-            df = pd.read_excel(INPUT_DIR / INPUT_FILE, sheet_name=None)
+        case_data = []
+        loaded_names = set()
+        
+        # 1. Scan for Excel files in INPUT_DIR (Prioritize Real Data)
+        if INPUT_DIR.exists():
+            for file_path in INPUT_DIR.glob("params*.xlsx"):
+                # Extract name from filename
+                filename = file_path.stem # e.g., "params 唐家山"
+                
+                # Filter out backup files
+                if "副本" in filename or "copy" in filename.lower() or "~$" in filename:
+                    continue
+                    
+                name = filename.replace("params", "").strip()
+                if not name or name in ["", "1", "2", "3", "4", "5", "6"]:
+                    continue # Skip generic names or use them with caution
+                
+                # Try to read some data from the file
+                try:
+                    df = pd.read_excel(file_path, header=None)
+                    # Convert to dict for easier lookup {param_name: value}
+                    # Assuming col 0 is name, col 1 is value
+                    params = dict(zip(df[0], df[1]))
+                    
+                    # 1. Height
+                    height = params.get('坝体顶部高程', params.get('Initial Water Level', 0))
+                    if height == 0:
+                        height = params.get('高度', 0)
+                        
+                    # 2. Volume
+                    volume = params.get('库容', params.get('初始库容', 0))
+                    
+                    # 3. Width
+                    width = params.get('坝体顶部宽度', params.get('河道宽度', params.get('坝体底部宽度', 0)))
+                    
+                    # 4. Material
+                    material = '未知'
+                    d50 = params.get('d50', None)
+                    if d50 is not None:
+                        try:
+                            d50_val = float(d50)
+                            if d50_val < 0.005:
+                                material = '土质为主'
+                            elif d50_val < 0.05:
+                                material = '土含块石'
+                            elif d50_val < 0.2:
+                                material = '块石夹土'
+                            else:
+                                material = '块石为主'
+                        except:
+                            pass
+                            
+                    date = params.get('发生时间', '未知')
+                    
+                    # Determine location
+                    loc = KNOWN_LOCATIONS.get(name, {})
+                    if not loc:
+                        # Try partial match
+                        for k, v in KNOWN_LOCATIONS.items():
+                            if k in name:
+                                loc = v
+                                break
+                    
+                    lat = loc.get('lat', 30.0 + np.random.rand())
+                    lon = loc.get('lon', 100.0 + np.random.rand())
+                    risk = loc.get('risk', 'medium')
+                    
+                    case = {
+                        'id': len(case_data) + 1,
+                        'name': name,
+                        'longitude': float(lon),
+                        'latitude': float(lat),
+                        'risk': risk,
+                        'date': str(date) if date != '未知' else '未知',
+                        'height': float(height) if isinstance(height, (int, float)) else 0,
+                        'width': float(width) if isinstance(width, (int, float)) else 0,
+                        'volume': float(volume) if isinstance(volume, (int, float)) else 0,
+                        'material': material,
+                        'params': params  # Store raw params for calculation
+                    }
+                    case_data.append(case)
+                    loaded_names.add(name)
+                    
+                except Exception as e:
+                    logger.warning(f"Failed to read {file_path.name}: {e}")
+                    continue
+
+        # 2. Add Sample Data if not present (Fallback)
+        sample_cases = create_sample_data()
+        for s_case in sample_cases:
+            # Check if similar name already loaded
+            is_loaded = False
+            for loaded_name in loaded_names:
+                if s_case['name'] in loaded_name or loaded_name in s_case['name']:
+                    is_loaded = True
+                    break
             
-            # 处理不同的表
-            case_data = []
-            for sheet_name, sheet_df in df.items():
-                if '案例' in sheet_name or 'case' in sheet_name.lower():
-                    for _, row in sheet_df.iterrows():
-                        case = {
-                            'id': len(case_data) + 1,
-                            'name': str(row.get('名称', f'案例{len(case_data) + 1}')),
-                            'longitude': float(row.get('经度', 100.0 + np.random.randn())),
-                            'latitude': float(row.get('纬度', 30.0 + np.random.randn())),
-                            'slope': float(row.get('坡度', 1)),
-                            'slopeLength': float(row.get('坡面长', 1)),
-                            'town': float(row.get('城镇', 11)),
-                            'date': float(row.get('发生日', 1)),
-                            'width': float(row.get('坡宽', 1)),
-                            'drainageLength': float(row.get('汇水长', 11)),
-                            'townPoint': float(row.get('城镇点', 1)),
-                            'basinE': float(row.get('流域E', 1)),
-                            'slopeLength2': float(row.get('坡长', 1)),
-                            'upstream': float(row.get('上游', 11)),
-                            'townPeople': float(row.get('城镇人', 1)),
-                            'caseI': float(row.get('案例I', 1)),
-                            'vegetationI': float(row.get('植被I', 1)),
-                            'overflow': float(row.get('漫流', 11)),
-                            'economy': float(row.get('经济', 11))
-                        }
-                        case_data.append(case)
-            
-            if not case_data:
-                # 创建示例数据
-                return create_sample_data()
-            
-            return case_data
-        else:
-            return create_sample_data()
+            if not is_loaded:
+                s_case['id'] = len(case_data) + 1
+                case_data.append(s_case)
+
+        return case_data
     
     except Exception as e:
         logger.error(f"Error loading case data: {e}")

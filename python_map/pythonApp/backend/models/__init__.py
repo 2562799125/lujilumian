@@ -1,13 +1,6 @@
 # 模型模块初始化文件
-# 导入所有模型
-from .BREACH import BREACH
-from .CHEN import CHEN
-from .DAMBRK import DAMBRK
-from .MPM import MPM
-from .SMART import SMART
-from .VANRIJN import VANRIJN
-from .WANG import WANG
-from .YANG import YANG
-from .UND import UND
+# 为了避免导入时产生副作用（如读取文件），此处不再自动导入所有模型
+# 请使用 importlib 或直接导入具体的子模块
+# from .VANRIJN import VANRIJN
 
-__all__ = ['BREACH', 'CHEN', 'DAMBRK', 'MPM', 'SMART', 'VANRIJN', 'WANG', 'YANG', 'UND']
+__all__ = []

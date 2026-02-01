@@ -20,6 +20,7 @@ if __name__ == '__main__':
     app = create_app()
     
     # 启动应用
+    port = int(os.environ.get('PORT', 5080))
     print("Starting Dam Monitoring System Web Server...")
-    print("Open your browser and go to: http://localhost:5080")
-    app.run(debug=True, host='0.0.0.0', port=5080)
+    print(f"Open your browser and go to: http://localhost:{port}")
+    app.run(debug=True, host='0.0.0.0', port=port)

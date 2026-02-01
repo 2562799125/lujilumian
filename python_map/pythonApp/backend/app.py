@@ -76,5 +76,17 @@ if __name__ == '__main__':
     
     # 启动应用
     print("Starting Dam Monitoring System Web Server...")
-    print("Open your browser and go to: http://localhost:5080")
-    app.run(debug=True, host='0.0.0.0', port=5080)
+    port = int(os.environ.get('PORT', 5080))
+    
+    # 自动打开浏览器
+    if not os.environ.get('WERKZEUG_RUN_MAIN'):
+        import webbrowser
+        import threading
+        def open_browser():
+            import time
+            time.sleep(1.5)
+            webbrowser.open(f'http://localhost:{port}')
+        threading.Thread(target=open_browser).start()
+
+    print(f"Open your browser and go to: http://localhost:{port}")
+    app.run(debug=True, host='0.0.0.0', port=port)

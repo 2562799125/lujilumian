@@ -12,7 +12,7 @@ addpath('lightgbm_toolbox\');
 loadlibrary('lib_lightgbm.dll', 'c_api.h');
 addpath('XGBoost_Toolbox\');
 loadlibrary('xgboost')
-input1 = input1 * 0.8;
+% input1 = input1 * 0.8;
 % 基学习器矩阵计算
 % input1=96; input2=1400; input3=790; input4=5.51;
 Main_RF_BWO3_T(input1, input2, input3, input4);
@@ -20,8 +20,11 @@ Main_XGboost_BWO3_T(input1, input2, input3, input4);
 Main_LightGBM_BWO3_T(input1, input2, input3, input4);
 
 % 预测数据归类
-[assigned_cluster] = classify_T(input1, input2, input3, input4);
-cluster = assigned_cluster;
+% 检查是否存在外部传入的 cluster 变量
+if ~exist('cluster', 'var')
+    [assigned_cluster] = classify_T(input1, input2, input3, input4);
+    cluster = assigned_cluster;
+end
 
 if cluster == 1
     baseModelFiles = {'T-2ensemble_BWO_LightGBM_model_1.mat', ...
@@ -60,24 +63,14 @@ for i = 1:nModels
     % 假设 matrix 是一个矩阵
     matrix = data.test_stacking_P; % 示例数据
     
-    % 初始化一个空向量，用于存储结果
-    Predicted_value_test = matrix(:, 1); % 从第一列开始
-    
-    % 将其他列依次追加到结果向量的末尾
-    for j = 2:size(matrix, 2)
-        Predicted_value_test = [Predicted_value_test; matrix(:, j)];
-    end
+    % 优化矩阵重塑
+    Predicted_value_test = reshape(matrix, [], 1);
 
-    % 假设 matrix 是一个矩阵
+    % 假设 matrix1 是一个矩阵
     matrix1 = data.test_stacking_V; % 示例数据
     
-    % 初始化一个空向量，用于存储结果
-    Observed_value_test = matrix1(:, 1); % 从第一列开始
-    
-    % 将其他列依次追加到结果向量的末尾
-    for k = 2:size(matrix1, 2)
-        Observed_value_test = [Observed_value_test; matrix1(:, k)];
-    end
+    % 优化矩阵重塑
+    Observed_value_test = reshape(matrix1, [], 1);
 
     if cluster == 1
         Predicted_value_test_all = mean(data.test_stacking_all, 2); % 数据数量

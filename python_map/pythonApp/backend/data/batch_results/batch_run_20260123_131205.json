@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "run_time": "2026-01-23T13:12:05.001949",
+    "total_cases": 5,
+    "processed_count": 5
+  },
+  "results": [
+    {
+      "case_id": 1,
+      "case_name": "唐家山",
+      "timestamp": "2026-01-23T13:12:05.000617",
+      "input_params": {
+        "height": 82.0,
+        "width": 350.0,
+        "volume": 326000000.0,
+        "material": "土含块石"
+      },
+      "status": "error",
+      "calculation_time_sec": 0.0012,
+      "model_result": {
+        "status": "error",
+        "message": "No module named 'backend'"
+      }
+    },
+    {
+      "case_id": 2,
+      "case_name": "色东普",
+      "timestamp": "2026-01-23T13:12:05.000946",
+      "input_params": {
+        "height": 101.0,
+        "width": 803.0,
+        "volume": 278000000.0,
+        "material": "土含块石"
+      },
+      "status": "error",
+      "calculation_time_sec": 0.0003,
+      "model_result": {
+        "status": "error",
+        "message": "No module named 'backend'"
+      }
+    },
+    {
+      "case_id": 3,
+      "case_name": "白格1103",
+      "timestamp": "2026-01-23T13:12:05.001229",
+      "input_params": {
+        "height": 96.0,
+        "width": 803.0,
+        "volume": 326000000.0,
+        "material": "土含块石"
+      },
+      "status": "error",
+      "calculation_time_sec": 0.0002,
+      "model_result": {
+        "status": "error",
+        "message": "No module named 'backend'"
+      }
+    },
+    {
+      "case_id": 4,
+      "case_name": "丹巴梅龙沟",
+      "timestamp": "2026-01-23T13:12:05.001495",
+      "input_params": {
+        "height": 85.0,
+        "width": 320.0,
+        "volume": 680.0,
+        "material": "土含块石"
+      },
+      "status": "error",
+      "calculation_time_sec": 0.0002,
+      "model_result": {
+        "status": "error",
+        "message": "No module named 'backend'"
+      }
+    },
+    {
+      "case_id": 5,
+      "case_name": "泸定县烂田湾",
+      "timestamp": "2026-01-23T13:12:05.001750",
+      "input_params": {
+        "height": 65.0,
+        "width": 280.0,
+        "volume": 450.0,
+        "material": "块石夹土"
+      },
+      "status": "error",
+      "calculation_time_sec": 0.0002,
+      "model_result": {
+        "status": "error",
+        "message": "No module named 'backend'"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# Data Files
+*.json
+*.db
+*.csv
+*.xlsx
+*.xls
+*.mat
+
+# Logs
+logs/
+*.log
+
+# System
+.DS_Store
+__pycache__/
+*.pyc
+
+# Vercel
+.vercel/

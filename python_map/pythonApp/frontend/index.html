@@ -10,14 +10,27 @@
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/>
-    <!-- 3D Earth dependencies -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- AMap Security Configuration -->
+    <script type="text/javascript">
+        // ！！！重要！！！
+        // 高德地图 JS API 2.0 安全密钥配置
+        // 解决 "INVALID_USER_SCODE" 错误需要在此处填写您的安全密钥 (jscode)
+        // 获取地址: https://console.amap.com/dev/key/app
+        window._AMapSecurityConfig = {
+            securityJsCode: '589da0a333645866a0a008a45dacee3d' 
+        };
+    </script>
+    
+    <!-- AMap dependencies -->
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=65fd14bd6f1517f62c9687d808b434ed&plugin=AMap.Scale,AMap.ToolBar,AMap.ControlBar,AMap.MouseTool,AMap.MapType,AMap.PlaceSearch,AMap.AutoComplete"></script>
     <!-- Chart.js for data visualization -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- 引入CSS文件 -->
-    <link href="css/common.css" rel="stylesheet"/>
-    <link href="css/index.css" rel="stylesheet"/>
+    <link href="css/common.css?v=2" rel="stylesheet"/>
+    <link href="css/index.css?v=2" rel="stylesheet"/>
+    <link href="css/interaction.css" rel="stylesheet"/>
     
     <style>
         /* 基础样式 */
@@ -38,14 +51,16 @@
             left: 0;
             right: 0;
             z-index: 100;
-            background: rgba(10, 25, 47, 0.8);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(0, 191, 255, 0.2);
-            padding: 20px 40px;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0 40px; /* Reduced vertical padding handled by height/flex */
             display: flex;
             justify-content: space-between;
             align-items: center;
-            height: 80px;
+            height: 72px; /* Slightly shorter */
+            transition: all 0.3s ease;
         }
         
         .nav-container {
@@ -58,10 +73,10 @@
         .nav-group {
             display: flex;
             align-items: center;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(0, 191, 255, 0.3);
-            border-radius: 8px;
-            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 9999px; /* Pill shape */
+            padding: 4px 6px;
             margin: 0 8px;
             position: relative;
             overflow: hidden;
@@ -69,98 +84,113 @@
         }
         
         .title {
-            font-size: 2rem;
-            font-weight: 700;
+            font-size: 1.5rem; /* Refined size */
+            font-weight: 600;
             color: #ffffff;
-            text-shadow: 0 0 10px rgba(0, 191, 255, 0.8);
-            letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); /* Softer shadow */
+            letter-spacing: 0.5px;
             text-align: center;
             flex-grow: 1;
         }
         
         .nav-link {
-            color: #93c5fd;
+            color: #cbd5e1;
             text-decoration: none;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 500;
-            margin: 0 10px;
-            padding: 6px 12px;
-            border-radius: 4px;
+            margin: 0 2px;
+            padding: 8px 16px;
+            border-radius: 9999px; /* Pill shape */
             transition: all 0.3s ease;
         }
         
         .nav-link:hover {
             color: #ffffff;
-            background: rgba(0, 191, 255, 0.1);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-weight: 600;
         }
         
         /* 图标工具栏样式 */
         .icon-toolbar {
             position: fixed;
-            top: 10px;
-            right: 20px;
+            top: 88px; /* Below header */
+            right: 24px;
             z-index: 1000;
-            background: rgba(0, 20, 40, 0.9);
-            border: 1px solid rgba(0, 191, 255, 0.3);
-            border-radius: 8px;
-            padding: 10px 15px;
-            backdrop-filter: blur(10px);
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 8px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             display: flex;
-            gap: 10px;
-            opacity: 0;
-            transform: translateX(100%);
+            flex-direction: column; /* Vertical layout looks cleaner on side */
+            gap: 8px;
+            opacity: 0.8; /* Visible but transparent */
+            transform: translateX(0); /* Always visible or use hover logic */
             transition: all 0.3s ease;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
         }
         
         .icon-toolbar:hover {
             opacity: 1;
-            transform: translateX(0);
-        }
-        
-        /* 创建触发区域 */
-        .icon-toolbar::before {
-            content: '';
-            position: absolute;
-            top: -10px;
-            right: -20px;
-            bottom: -10px;
-            left: -50px;
-            background: transparent;
+            background: rgba(15, 23, 42, 0.8);
         }
         
         .icon-btn {
-            width: 36px;
-            height: 36px;
-            background: rgba(0, 20, 40, 0.6);
-            border: 1px solid rgba(0, 191, 255, 0.3);
-            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid transparent;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #00bfff;
+            color: #e2e8f0;
             cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 16px;
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-size: 18px;
         }
         
         .icon-btn:hover {
-            background: rgba(0, 191, 255, 0.2);
-            border-color: #00bfff;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(0, 191, 255, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
         
         /* 主容器样式 */
         .main-container {
             padding-top: 100px;
             padding-bottom: 80px;
-            max-width: 1600px;
+            max-width: 1800px; /* Slightly wider for modern screens */
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 1fr 2fr 1fr;
-            gap: 20px;
-            padding-left: 20px;
-            padding-right: 20px;
+            grid-template-columns: 320px 1fr 320px; /* Fixed width sidebars for consistency */
+            gap: 24px; /* Increased gap */
+            padding-left: 24px;
+            padding-right: 24px;
+        }
+        
+        @media (max-width: 1280px) {
+            .main-container {
+                grid-template-columns: 280px 1fr 280px;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr auto;
+            }
+            .panel {
+                height: auto;
+                max-height: 500px;
+            }
         }
         
         /* 面板样式 */
@@ -193,9 +223,11 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: rgba(10, 25, 47, 0.9);
-            border-top: 1px solid rgba(0, 191, 255, 0.2);
-            padding: 10px 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 0;
             display: flex;
             justify-content: center;
             gap: 40px;
@@ -227,6 +259,20 @@
         .hidden {
             display: none !important;
         }
+        /* 动画定义 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .page-content:not(.hidden) .panel {
+            animation: fadeIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        
+        /* Stagger animations for panels */
+        .page-content:not(.hidden) .panel:nth-child(1) { animation-delay: 0.1s; }
+        .page-content:not(.hidden) .panel:nth-child(2) { animation-delay: 0.2s; }
+        .page-content:not(.hidden) .panel:nth-child(3) { animation-delay: 0.3s; }
     </style>
 </head>
 <body>
@@ -237,8 +283,8 @@
                 <nav class="nav-group left">
                     <a href="javascript:location.reload()" class="nav-link active">系统首页</a>
                     <a href="#" class="nav-link">大坝信息</a>
-                    <a href="#" class="nav-link">溃坝风险</a>
-                    <a href="#" class="nav-link">监测预警</a>
+                    <a href="#" class="nav-link" onclick="showPage('page3')">溃坝风险</a>
+                    <a href="#" class="nav-link" onclick="showPage('page2')">模型预测</a>
                 </nav>
                 
                 <h1 class="title">溃坝预测AI智能分析系统</h1>
@@ -254,6 +300,7 @@
 
         <div class="icon-toolbar">
             <div class="icon-btn" id="fullscreen-btn" title="全屏模式">⛶</div>
+            <div class="icon-btn" onclick="togglePanels()" title="纯净模式 (隐藏面板)">👁</div>
             <div class="icon-btn" onclick="toggleSettings()" title="系统设置">⚙</div>
             <div class="icon-btn" onclick="showHelp()" title="帮助信息">?</div>
             <div class="icon-btn" onclick="refreshData()" title="刷新数据">↻</div>
@@ -261,40 +308,62 @@
 
         <main>
             <!-- 大坝监测页面 -->
-            <div id="page1" class="main-container page-content">
+            <div id="page1" class="main-container page-content relative">
+                <!-- Full Screen Map Background -->
+                <div id="amap-container" class="fixed inset-0 z-0"></div>
+
                 <!-- 左侧面板 -->
-                <div class="panel">
+                <div class="panel z-10 relative">
                     <div class="flex justify-between items-center mb-4">
-                        <h2 class="panel-title" style="border-bottom: none; margin-bottom: 0;">大坝风险统计</h2>
-                        <div class="flex items-center space-x-2">
-                            <button class="text-gray-400 text-sm">长江流域</button>
-                            <span class="material-icons text-gray-400">chevron_right</span>
-                        </div>
+                        <h2 class="panel-title" style="border-bottom: none; margin-bottom: 0;">风险等级统计</h2>
                     </div>
                     <div class="overflow-y-auto overflow-x-hidden w-full flex-grow">
-                        <div class="grid grid-cols-1 gap-4">
-                            <!-- 风险统计卡片 -->
-                            <div class="bg-slate-800 p-4 rounded-lg border border-blue-900">
-                                <h3 class="text-cyan-400 text-lg font-bold mb-2">高风险大坝</h3>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-3xl font-bold text-red-500">12</span>
-                                    <span class="text-red-400 text-sm">+2 较上月</span>
+                        <div class="grid grid-cols-1 gap-4" id="risk-stats-container">
+                            <!-- 低风险统计 -->
+                            <div class="bg-slate-800/40 p-4 rounded-lg border border-green-900/50 relative overflow-hidden">
+                                <div class="flex justify-between items-center z-10 relative">
+                                    <div>
+                                        <h3 class="text-green-400 text-lg font-bold mb-1">低风险</h3>
+                                        <div class="flex items-baseline space-x-2">
+                                            <span class="text-3xl font-bold text-white" id="stat-low-count">0</span>
+                                            <span class="text-gray-400 text-xs">个</span>
+                                        </div>
+                                    </div>
+                                    <div class="h-16 w-16">
+                                        <canvas id="chart-low"></canvas>
+                                    </div>
                                 </div>
                             </div>
                             
-                            <div class="bg-slate-800 p-4 rounded-lg border border-blue-900">
-                                <h3 class="text-cyan-400 text-lg font-bold mb-2">中风险大坝</h3>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-3xl font-bold text-yellow-500">28</span>
-                                    <span class="text-green-400 text-sm">-3 较上月</span>
+                            <!-- 中风险统计 -->
+                            <div class="bg-slate-800/40 p-4 rounded-lg border border-yellow-900/50 relative overflow-hidden">
+                                <div class="flex justify-between items-center z-10 relative">
+                                    <div>
+                                        <h3 class="text-yellow-400 text-lg font-bold mb-1">中风险</h3>
+                                        <div class="flex items-baseline space-x-2">
+                                            <span class="text-3xl font-bold text-white" id="stat-medium-count">0</span>
+                                            <span class="text-gray-400 text-xs">个</span>
+                                        </div>
+                                    </div>
+                                    <div class="h-16 w-16">
+                                        <canvas id="chart-medium"></canvas>
+                                    </div>
                                 </div>
                             </div>
                             
-                            <div class="bg-slate-800 p-4 rounded-lg border border-blue-900">
-                                <h3 class="text-cyan-400 text-lg font-bold mb-2">低风险大坝</h3>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-3xl font-bold text-green-500">45</span>
-                                    <span class="text-gray-400 text-sm">持平</span>
+                            <!-- 高风险统计 -->
+                            <div class="bg-slate-800/40 p-4 rounded-lg border border-red-900/50 relative overflow-hidden">
+                                <div class="flex justify-between items-center z-10 relative">
+                                    <div>
+                                        <h3 class="text-red-400 text-lg font-bold mb-1">高风险</h3>
+                                        <div class="flex items-baseline space-x-2">
+                                            <span class="text-3xl font-bold text-white" id="stat-high-count">0</span>
+                                            <span class="text-gray-400 text-xs">个</span>
+                                        </div>
+                                    </div>
+                                    <div class="h-16 w-16">
+                                        <canvas id="chart-high"></canvas>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -309,60 +378,167 @@
                     </div>
                 </div>
                 
-                <!-- 中间面板 -->
-                <div class="panel">
-                    <div class="flex justify-between items-center mb-4">
-                        <h2 class="panel-title" style="border-bottom: none; margin-bottom: 0;">地理分布</h2>
-                        <div class="flex items-center space-x-2">
-                            <input type="text" placeholder="搜索地点..." class="bg-slate-800 border border-blue-900 rounded-lg px-3 py-1 text-sm w-40" id="location-search" />
-                            <button class="bg-blue-600 text-white rounded-lg px-2 py-1 text-sm" onclick="searchLocation()">搜索</button>
+                <!-- 中间面板 (Transparent for Map) -->
+                <div class="relative p-0 overflow-visible z-10 pointer-events-none" style="padding: 0;">
+                    <!-- Map Container was moved to background -->
+
+                    <!-- Search Bar Overlay (Enable pointer events) -->
+                    <div class="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 flex gap-2 w-full max-w-lg px-4 pointer-events-auto">
+                        <div class="relative w-full">
+                            <input id="amap-search-input" type="text" 
+                                   class="w-full bg-slate-900/90 border border-blue-500/50 text-white rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:border-cyan-400 backdrop-blur-sm shadow-lg" 
+                                   placeholder="请输入关键字搜索 (如: 三峡大坝)..." autocomplete="off">
+                            <span class="material-icons absolute left-3 top-2.5 text-gray-400">search</span>
+                        </div>
+                        <button id="amap-search-btn" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg transition-colors whitespace-nowrap">
+                            搜索
+                        </button>
+                    </div>
+                    
+                    <!-- Search Results Panel (Hidden by default) -->
+                    <div id="search-results" class="hidden absolute top-16 left-1/2 transform -translate-x-1/2 z-20 w-[calc(100%-4rem)] max-w-lg bg-slate-900/95 border border-blue-500/30 rounded-lg shadow-xl max-h-60 overflow-y-auto backdrop-blur-md pointer-events-auto">
+                        <!-- Results will be injected here -->
+                    </div>
+                </div>
+                
+                <!-- 右侧面板 -->
+                <div class="panel z-10 relative" id="right-panel-content">
+                    <!-- Default View: Placeholder -->
+                    <div id="default-right-view" class="flex flex-col h-full items-center justify-center text-gray-400">
+                        <span class="material-icons text-6xl mb-4 text-gray-600">touch_app</span>
+                        <p>请点击地图上的点位查看详细信息</p>
+                    </div>
+
+                    <!-- Dam Details View (Hidden by default) -->
+                    <div id="dam-details-view" class="hidden h-full flex flex-col">
+                        <div class="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
+                            <h3 class="text-cyan-400 text-lg font-bold">大坝详细信息</h3>
+                            <button onclick="closeDamDetails()" class="text-gray-400 hover:text-white transition-colors">
+                                <span class="material-icons">close</span>
+                            </button>
+                        </div>
+                        <div class="space-y-4 overflow-y-auto flex-grow pr-2" id="dam-details-content">
+                            <!-- Dynamic Content -->
                         </div>
                     </div>
-                    <div class="flex-grow relative">
-                        <div class="absolute inset-0 rounded-lg overflow-hidden">
-                            <div id="globe-container" class="w-full h-full bg-black relative">
-                                <canvas id="earth-canvas" class="w-full h-full"></canvas>
-                                
-                                <!-- 位置信息显示 -->
-                                <div id="location-info" class="hidden absolute top-4 right-4 bg-slate-800 p-4 rounded-lg border border-blue-900 z-10">
-                                    <div class="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <p class="text-sm text-gray-400">经度</p>
-                                            <p id="longitude-display" class="text-lg font-semibold">0.0000</p>
+                </div>
+            </div>
+
+            <!-- 溃坝风险页面 (Page 3) -->
+            <div id="page3" class="page-content hidden w-full mid-h-screen px-6">
+                <div class="grid grid-cols-1 md:grid-cols-[0.5fr.9.5fr] gap-6 w-full h-full">
+                    <!-- 左侧面板：模型选择和参数输入 -->
+                    <div class="panel overflow-y-auto custom-scrollbar">
+                        <h2 class="panel-title">溃坝风险评估</h2>
+                        
+                        <!-- Model Selection -->
+                        <div class="mb-6">
+                            <h3 class="text-cyan-400 text-sm font-bold mb-3">1. 选择预测目标</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <!-- Peak Flow Card -->
+                                <div class="model-option" onclick="selectModel('peak_flow')">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all relative">
+                                        <h4 class="text-white text-center mb-1">峰值流量</h4>
+                                        <div class="flex justify-center space-x-2 mt-2" onclick="event.stopPropagation()">
+                                            <button class="dam-type-btn px-2 py-1 text-xs rounded border border-cyan-500 text-white bg-cyan-900 bg-opacity-50" data-model="peak_flow" data-type="homo" onclick="selectDamType('peak_flow', 'homo', this)">同质</button>
+                                            <button class="dam-type-btn px-2 py-1 text-xs rounded border border-gray-600 text-gray-400 hover:bg-gray-700" data-model="peak_flow" data-type="hetero" onclick="selectDamType('peak_flow', 'hetero', this)">异质</button>
                                         </div>
-                                        <div>
-                                            <p class="text-sm text-gray-400">纬度</p>
-                                            <p id="latitude-display" class="text-lg font-semibold">0.0000</p>
+                                    </div>
+                                </div>
+                                <!-- Breach Time Card -->
+                                <div class="model-option" onclick="selectModel('breach_time')">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all relative">
+                                        <h4 class="text-white text-center mb-1">溃决历时</h4>
+                                        <div class="flex justify-center space-x-2 mt-2" onclick="event.stopPropagation()">
+                                            <button class="dam-type-btn px-2 py-1 text-xs rounded border border-cyan-500 text-white bg-cyan-900 bg-opacity-50" data-model="breach_time" data-type="homo" onclick="selectDamType('breach_time', 'homo', this)">同质</button>
+                                            <button class="dam-type-btn px-2 py-1 text-xs rounded border border-gray-600 text-gray-400 hover:bg-gray-700" data-model="breach_time" data-type="hetero" onclick="selectDamType('breach_time', 'hetero', this)">异质</button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-                
-                <!-- 右侧面板 -->
-                <div class="panel">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="panel-title" style="border-bottom: none; margin-bottom: 0;">大坝监测数据</h3>
-                        <div class="flex items-center space-x-2">
-                            <span class="text-gray-300">监测曲线</span>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input checked="" class="sr-only peer" type="checkbox" value="" id="chartToggle"/>
-                                <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-300 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                            </label>
+
+                        <!-- Parameters -->
+                        <div class="mb-6">
+                            <h3 class="text-cyan-400 text-sm font-bold mb-3">2. 输入参数</h3>
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <!-- Basic -->
+                                <div><label class="block text-gray-400 mb-1">坝高 (m)</label><input type="number" id="risk_height" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="60"></div>
+                                <div><label class="block text-gray-400 mb-1">坝宽 (m)</label><input type="number" id="risk_width" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="200"></div>
+                                <div><label class="block text-gray-400 mb-1">库容 (m³)</label><input type="number" id="risk_volume" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="100000"></div>
+                                <div><label class="block text-gray-400 mb-1">物质组成</label>
+                                    <select id="risk_material" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white">
+                                        <option value="土质为主">土质为主</option>
+                                        <option value="土含块石">土含块石</option>
+                                        <option value="块石夹土">块石夹土</option>
+                                        <option value="块石为主">块石为主</option>
+                                    </select>
+                                </div>
+                                <!-- Advanced -->
+                                <div><label class="block text-gray-400 mb-1">流量系数 Cd</label><input type="number" id="risk_Cd" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="1.6"></div>
+                                <div><label class="block text-gray-400 mb-1">曼宁系数 MI</label><input type="number" id="risk_MI" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="0.034"></div>
+                                <div><label class="block text-gray-400 mb-1">d90 (m)</label><input type="number" id="risk_d90" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="0.009"></div>
+                                <div><label class="block text-gray-400 mb-1">初始背水坡角</label><input type="number" id="risk_bt_0" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="0.5"></div>
+                                <div><label class="block text-gray-400 mb-1">临界背水坡角</label><input type="number" id="risk_bt_end" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="0.1"></div>
+                                <div><label class="block text-gray-400 mb-1">迎水坡角</label><input type="number" id="risk_bt_up" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="0.5"></div>
+                                <div><label class="block text-gray-400 mb-1">临界高度</label><input type="number" id="risk_Z_end" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="10.0"></div>
+                                <div><label class="block text-gray-400 mb-1">相对基岩高程</label><input type="number" id="risk_Z_1" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="0.0"></div>
+                                <div><label class="block text-gray-400 mb-1">基岩高度</label><input type="number" id="risk_Db" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="40.0"></div>
+                                <div><label class="block text-gray-400 mb-1">坝体底部宽度</label><input type="number" id="risk_L_1" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="200.0"></div>
+                                <div><label class="block text-gray-400 mb-1">时间步长</label><input type="number" id="risk_step" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="1.0"></div>
+                                <div><label class="block text-gray-400 mb-1">模拟时长</label><input type="number" id="risk_duration" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="3600.0"></div>
+                                <div><label class="block text-gray-400 mb-1">时间增量</label><input type="number" id="risk_dt" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="1.0"></div>
+                                <div><label class="block text-gray-400 mb-1">库容系数a</label><input type="number" id="risk_fica" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="4714.0"></div>
+                                <div><label class="block text-gray-400 mb-1">库容系数b</label><input type="number" id="risk_ficb" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="63286.0"></div>
+                                <div><label class="block text-gray-400 mb-1">库容系数c</label><input type="number" id="risk_ficc" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="138920.0"></div>
+                                <div><label class="block text-gray-400 mb-1">边坡系数 m</label><input type="number" id="risk_m" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="2.0"></div>
+                                <div><label class="block text-gray-400 mb-1">分层高度1</label><input type="number" id="risk_stage1" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="50.0"></div>
+                                <div><label class="block text-gray-400 mb-1">分层高度2</label><input type="number" id="risk_stage2" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="40.0"></div>
+                                <div><label class="block text-gray-400 mb-1">分层高度3</label><input type="number" id="risk_stage3" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="30.0"></div>
+                                <div><label class="block text-gray-400 mb-1">库容 (Volume)</label><input type="number" id="risk_Volume" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="50.0"></div>
+                                <div><label class="block text-gray-400 mb-1">物质组成值</label><input type="number" id="risk_MaterialValue" class="w-full bg-slate-900 border border-white/10 rounded p-1 text-white" value="16894.78"></div>
+                            </div>
                         </div>
+
+                        <button onclick="calculateModel()" class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-all transform hover:scale-[1.02]">
+                            开始风险评估
+                        </button>
                     </div>
-                    <div class="chart-container mb-4 h-[250px]">
-                        <canvas id="damChart"></canvas>
-                    </div>
-                    <div class="overflow-y-auto overflow-x-hidden w-full flex-grow">
-                        <h3 class="panel-title">监测数据概览</h3>
-                        <div class="grid grid-cols-1 gap-4">
-                            <!-- 监测数据概览 -->
-                            <div class="bg-slate-800 p-3 rounded-lg border border-blue-900">
-                                <h4 class="text-cyan-400 text-sm font-bold mb-2">系统状态</h4>
-                                <p class="text-sm text-gray-400">大坝监测系统运行正常</p>
+
+                    <!-- Right Panel: Results -->
+                    <div class="panel flex flex-col h-full">
+                        <h2 class="panel-title">评估结果</h2>
+                        <div class="flex-grow relative">
+                            <!-- Initial State -->
+                            <div id="risk-initial-container" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400">
+                                <span class="material-icons text-6xl mb-4 text-gray-600">analytics</span>
+                                <p>请在左侧选择模型并设置参数，然后点击“开始风险评估”</p>
+                            </div>
+                            
+                            <!-- Loading State -->
+                            <div id="risk-loading-container" class="absolute inset-0 flex flex-col items-center justify-center hidden bg-slate-900/50 backdrop-blur-sm z-10">
+                                <div class="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                                <p class="text-cyan-400">正在进行风险评估计算...</p>
+                            </div>
+                            
+                            <!-- Result State -->
+                            <div id="risk-result-container" class="hidden h-full flex flex-col">
+                                 <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div class="bg-slate-800/40 p-3 rounded border border-white/10">
+                                        <div class="text-gray-400 text-xs">预测模型</div>
+                                        <div class="text-cyan-400 font-bold" id="risk-result-model">-</div>
+                                    </div>
+                                     <div class="bg-slate-800/40 p-3 rounded border border-white/10">
+                                        <div class="text-gray-400 text-xs">预测结果</div>
+                                        <div class="text-white font-bold"><span id="risk-result-value">-</span> <span class="text-xs text-gray-500">m³/s / h</span></div>
+                                    </div>
+                                </div>
+                                <div class="flex-grow bg-slate-900/50 rounded-lg p-2 border border-white/10/30">
+                                    <canvas id="riskChart"></canvas>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-500 text-center">
+                                    曲线类型: <span id="risk-result-style">-</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -370,65 +546,111 @@
             </div>
 
             <!-- 模型预测页面 -->
-            <div id="page2" class="main-container page-content hidden">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div id="page2" class="page-content hidden w-full mid-h-screen px-6">
+                <div class="grid grid-cols-1 md:grid-cols-[0.5fr.9.5fr] gap-6 w-full h-full">
                     <!-- 左侧面板：模型选择和参数输入 -->
                     <div class="panel">
                         <h2 class="panel-title">溃坝过程预测</h2>
                         
-                        <!-- 模型选择 -->
-                        <div class="mb-6">
-                            <h3 class="text-cyan-400 text-lg font-bold mb-3">选择预测模型</h3>
-                            <div class="grid grid-cols-2 gap-4 mb-4">
-                                <div class="model-option" onclick="selectModel('peak_flow')">
-                                    <div class="bg-slate-800 p-4 rounded-lg border border-blue-900 hover:border-cyan-500 cursor-pointer transition-all">
-                                        <h4 class="text-white text-center mb-2">峰值流量预测</h4>
-                                        <p class="text-gray-400 text-sm text-center">预测溃坝过程中的最大流量</p>
-                                    </div>
-                                </div>
-                                <div class="model-option" onclick="selectModel('breach_time')">
-                                    <div class="bg-slate-800 p-4 rounded-lg border border-blue-900 hover:border-cyan-500 cursor-pointer transition-all">
-                                        <h4 class="text-white text-center mb-2">溃决历时预测</h4>
-                                        <p class="text-gray-400 text-sm text-center">预测溃坝过程的持续时间</p>
-                                    </div>
-                                </div>
-                            </div>
-                            
+                        <!-- 溃坝风险模块已迁移至独立页面 -->
+                        
+                        <!-- 其他模型选择 -->
+                        <div class="mb-8">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">经典模型算法</h3>
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="model-option" onclick="selectModel('VANRIJN')">
-                                    <div class="bg-slate-800 p-4 rounded-lg border border-blue-900 hover:border-cyan-500 cursor-pointer transition-all">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all">
                                         <h4 class="text-white text-center mb-2">Van Rijn模型</h4>
                                         <p class="text-gray-400 text-sm text-center">详细的溃坝过程模拟</p>
                                     </div>
                                 </div>
                                 <div class="model-option" onclick="selectModel('BREACH')">
-                                    <div class="bg-slate-800 p-4 rounded-lg border border-blue-900 hover:border-cyan-500 cursor-pointer transition-all">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all">
                                         <h4 class="text-white text-center mb-2">BREACH模型</h4>
                                         <p class="text-gray-400 text-sm text-center">经典的溃坝模拟模型</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
-                        <!-- 参数输入 -->
-                        <div class="mb-6">
+
+                        <div class="mb-8">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="model-option" onclick="selectModel('CHEN')">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all">
+                                        <h4 class="text-white text-center mb-2">CHEN模型</h4>
+                                        <p class="text-gray-400 text-sm text-center">预测溃坝过程中的最大流量</p>
+                                    </div>
+                                </div>
+                                <div class="model-option" onclick="selectModel('DAMBRK')">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all">
+                                        <h4 class="text-white text-center mb-2">DAMBRK模型</h4>
+                                        <p class="text-gray-400 text-sm text-center">预测溃坝过程的持续时间</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-8">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="model-option" onclick="selectModel('MPM')">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all">
+                                        <h4 class="text-white text-center mb-2">MPM模型</h4>
+                                        <p class="text-gray-400 text-sm text-center">详细的溃坝过程模拟</p>
+                                    </div>
+                                </div>
+                                <div class="model-option" onclick="selectModel('SMART')">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all">
+                                        <h4 class="text-white text-center mb-2">SMART模型</h4>
+                                        <p class="text-gray-400 text-sm text-center">经典的溃坝模拟模型</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-8">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="model-option" onclick="selectModel('WANG')">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all">
+                                        <h4 class="text-white text-center mb-2">WANG模型</h4>
+                                        <p class="text-gray-400 text-sm text-center">详细的溃坝过程模拟</p>
+                                    </div>
+                                </div>
+                                <div class="model-option" onclick="selectModel('YANG')">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all">
+                                        <h4 class="text-white text-center mb-2">YANG模型</h4>
+                                        <p class="text-gray-400 text-sm text-center">经典的溃坝模拟模型</p>
+                                    </div>
+                                </div>
+                                <div class="model-option" onclick="selectModel('UND')">
+                                    <div class="bg-slate-800/40 p-4 rounded-lg border border-white/10 hover:border-cyan-500 cursor-pointer transition-all">
+                                        <h4 class="text-white text-center mb-2">UND模型</h4>
+                                        <p class="text-gray-400 text-sm text-center">自动优选最佳模型</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 参数输入整体区域 -->
+                        <div class="flex gap-8 w-full">
+
+                        <!-- 参数输入1列 -->
+                        <div class="mb-10 max-w-xl">
                             <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-gray-300 mb-1">坝高 (m)</label>
-                                    <input type="number" id="height" class="w-full bg-slate-800 border border-blue-900 rounded-lg p-2 text-white" placeholder="输入坝高">
+                                    <label class="block text-gray-300 mb-2 text-sm">坝高 (m)</label>
+                                    <input type="number" id="height" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="60">
                                 </div>
                                 <div>
-                                    <label class="block text-gray-300 mb-1">坝宽 (m)</label>
-                                    <input type="number" id="width" class="w-full bg-slate-800 border border-blue-900 rounded-lg p-2 text-white" placeholder="输入坝宽">
+                                    <label class="block text-gray-300 mb-2 text-sm">坝宽 (m)</label>
+                                    <input type="number" id="width" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="200">
                                 </div>
                                 <div>
-                                    <label class="block text-gray-300 mb-1">库容 (m³)</label>
-                                    <input type="number" id="volume" class="w-full bg-slate-800 border border-blue-900 rounded-lg p-2 text-white" placeholder="输入库容">
+                                    <label class="block text-gray-300 mb-2 text-sm">库容 (m³)</label>
+                                    <input type="number" id="volume" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="100000">
                                 </div>
                                 <div>
-                                    <label class="block text-gray-300 mb-1">物质组成</label>
-                                    <select id="material" class="w-full bg-slate-800 border border-blue-900 rounded-lg p-2 text-white">
+                                    <label class="block text-gray-300 mb-2 text-sm">物质组成</label>
+                                    <select id="material" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white">
                                         <option value="土质为主">土质为主</option>
                                         <option value="土含块石">土含块石</option>
                                         <option value="块石夹土">块石夹土</option>
@@ -437,10 +659,278 @@
                                 </div>
                             </div>
                         </div>
-                        
+
+                         <!-- 参数输入2列 -->
+                        <div class="mb-10 max-w-xl">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="流量系数 (Cd)，通常取值 1.6">流量系数</label>
+                                    <input type="number" id="Cd" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="1.6">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="初始总高 (Hs)，单位：m">初始总高 (m)</label>
+                                    <input type="number" id="Hs" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="56.5">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="湖水初始水位 (Hw0)，单位：m">湖水水位 (m)</label>
+                                    <input type="number" id="HW0" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="54.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="入库流量 (QIN)，单位：m³/s">入流量</label>
+                                    <input type="number" id="QIN" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="100.0">
+                                </div>
+                            </div>
+                        </div>
+
+                         <!-- 参数输入3列 -->
+                        <div class="mb-10 max-w-xl">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="溃口底部标高 (Z0)，单位：m">溃口底部标高 (m)</label>
+                                    <input type="number" id="Z0" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="50.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="坝体材料孔隙率 (Por0)">孔隙率</label>
+                                    <input type="number" id="Por0" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.25">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="溃口底部初始宽度 (B0)，单位：m">溃口底部宽度 (m)</label>
+                                    <input type="number" id="B0" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="10.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="30%小于该粒径的颗粒直径 (d30)，单位：m">d30</label>
+                                    <input type="number" id="d30" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.003">
+                                </div>
+                            </div>
+                        </div>
+
+                         <!-- 参数输入4列 -->
+                        <div class="mb-10 max-w-xl">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="中值粒径 (D50)，单位：m">D50</label>
+                                    <input type="number" id="D50" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.005">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="曼宁粗糙系数 (Manning's n)，由D50自动计算">曼宁粗糙系数</label>
+                                    <input type="number" id="MI" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.034" disabled>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="90%小于该粒径的颗粒直径 (d90)，单位：m">d90</label>
+                                    <input type="number" id="d90" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.009">
+                                </div>
+                                <div>
+                                     <label class="block text-gray-300 mb-2 text-sm" title="初始坝体背水坡斜坡倾角 (bt_0)，单位：弧度">初始背水坡角</label>
+                                    <input type="number" id="bt_0" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.5">
+                                </div>
+                            </div>
+                        </div>
+
+                         <!-- 参数输入5列 -->
+                        <div class="mb-10 max-w-xl">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="坝体背水坡临界倾角 (bt_end)，单位：弧度">临界背水坡角</label>
+                                    <input type="number" id="bt_end" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.1">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="坝体迎水坡脚 (bt_up)，单位：弧度">迎水坡角</label>
+                                    <input type="number" id="bt_up" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.5">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="溃坝临界高度 (Z_end)，单位：m">临界高度</label>
+                                    <input type="number" id="Z_end" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="10.0">
+                                </div>
+                                <div>
+                                     <label class="block text-gray-300 mb-2 text-sm" title="坝体底部相对基岩高程 (Z_1)，单位：m">相对基岩高程</label>
+                                    <input type="number" id="Z_1" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 参数输入6列 -->
+                        <div class="mb-10 max-w-xl">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="基岩高度 (Db)，单位：m">基岩高度</label>
+                                    <input type="number" id="Db" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="40.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="坝体底部宽度 (L_1)，单位：m">坝体底部宽度</label>
+                                    <input type="number" id="L_1" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="200.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="模拟步长 (step)，单位：s">时间步长</label>
+                                    <input type="number" id="step" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="1.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="模拟总时长 (duration)，单位：s">模拟时长</label>
+                                    <input type="number" id="duration" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="3600.0">
+                                </div>
+                                <div>
+                                     <label class="block text-gray-300 mb-2 text-sm" title="时间增量系数 (dt)">时间增量</label>
+                                    <input type="number" id="dt" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="1.0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 参数输入7列 -->
+                        <div class="mb-10 max-w-xl">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="库容曲线系数a (As = a*H^2 + b*H + c)">库容系数a</label>
+                                    <input type="number" id="fica" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="4714.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="库容曲线系数b">库容系数b</label>
+                                    <input type="number" id="ficb" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="63286.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="库容曲线系数c">库容系数c</label>
+                                    <input type="number" id="ficc" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="138920.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="边坡系数/转换系数 (m)">边坡系数</label>
+                                    <input type="number" id="m" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="2.0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 参数输入8列 -->
+                        <div class="mb-10 max-w-xl">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="堰塞坝材料分层一阶段高度 (m)">分层高度1</label>
+                                    <input type="number" id="stage1" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="50.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="堰塞坝材料分层二阶段高度 (m)">分层高度2</label>
+                                    <input type="number" id="stage2" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="40.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="堰塞坝材料分层三阶段高度 (m)">分层高度3</label>
+                                    <input type="number" id="stage3" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="30.0">
+                                </div>
+                                <div>
+                                     <label class="block text-gray-300 mb-2 text-sm" title="分层启用状态 (888为启用)">分层状态</label>
+                                    <input type="number" id="state" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="888">
+                                </div>
+                            </div>
+                        </div>
+
+                         <!-- 参数输入9列 -->
+                        <div class="mb-10 max-w-xl">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="水体密度 (pw)，单位：kg/m³">水密度</label>
+                                    <input type="number" id="pw" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="1000.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="颗粒密度 (Ps)，单位：kg/m³">颗粒密度</label>
+                                    <input type="number" id="Ps" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="2650.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="内摩擦角 (FAI)，单位：弧度">内摩擦角</label>
+                                    <input type="number" id="FAI" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.5">
+                                </div>
+                                <div>
+                                     <label class="block text-gray-300 mb-C2 text-sm" title="粘聚力 (C)，单位：Pa">粘聚力</label>
+                                    <input type="number" id="C" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.0">
+                                </div>
+                            </div>
+                        </div>
+
+                         <!-- 参数输入10列 -->
+                        <div class="mb-10 max-w-xl">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">输入参数</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="运动粘度系数 (v)，单位：m²/s">运动粘度</label>
+                                    <input type="number" id="v" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="0.00000114">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="重力加速度 (g)，单位：m/s²">重力加速度</label>
+                                    <input type="number" id="g" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="9.81">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="坝长 (DamLength)，用于分类">坝长</label>
+                                    <input type="number" id="DamLength" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="700.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="库容 (Volume)，用于分类">库容</label>
+                                    <input type="number" id="Volume" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="50.0">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="物质组成值 (MaterialValue)，用于分类">物质组成值</label>
+                                    <input type="number" id="MaterialValue" class="w-24 bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" value="16894.78">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 图表设置区域 -->
+                        <div class="mb-10 w-full col-span-2">
+                            <h3 class="text-cyan-400 text-lg font-bold mb-3">图表显示设置</h3>
+                            <div class="grid grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="选择要显示的曲线类型">曲线类型</label>
+                                    <select id="chartType" class="w-full bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white">
+                                        <option value="flow">流量过程线</option>
+                                        <option value="water_level">水位过程线</option>
+                                        <option value="bottom_elevation">溃口底高程</option>
+                                        <option value="breach_width">溃口宽度</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="筛选特定类型的曲线 (暂未启用)">曲风分类</label>
+                                    <select id="curveStyle" class="w-full bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white">
+                                        <option value="all">全部</option>
+                                        <option value="1">类型 1 (高峰值)</option>
+                                        <option value="2">类型 2 (中峰值)</option>
+                                        <option value="3">类型 3 (低峰值)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm" title="限制X轴最大显示时间">时间范围 (小时)</label>
+                                    <input type="number" id="t_max" class="w-full bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white" placeholder="自动">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm">线条颜色</label>
+                                    <input type="color" id="chartColor" class="w-full h-10 bg-slate-800/40 border border-white/10 rounded-lg cursor-pointer" value="#00bfff">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm">线条宽度</label>
+                                    <select id="chartWidth" class="w-full bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white">
+                                        <option value="1">1 px</option>
+                                        <option value="2" selected>2 px</option>
+                                        <option value="3">3 px</option>
+                                        <option value="4">4 px</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-300 mb-2 text-sm">数据聚合</label>
+                                    <select id="aggregation" class="w-full bg-slate-800/40 border border-white/10 rounded-lg p-2 text-white">
+                                        <option value="raw">原始数据</option>
+                                        <option value="smooth">平滑处理</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+
+
                         <!-- 计算按钮 -->
-                        <div class="text-center">
-                            <button id="calculate-btn" onclick="calculateModel()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                        </div class="mt-4">
+                            <button id="calculate-btn"
+                                    onclick="calculateModel()"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg transition-all duration-200 tracking-widest shadow-lg">
                                 开始计算
                             </button>
                         </div>
@@ -449,12 +939,35 @@
                     <!-- 右侧面板：计算结果 -->
                     <div class="panel">
                         <h2 class="panel-title">计算结果</h2>
+
+                        <!-- 初始状态 -->
+                        <div id="initial-container">
+                            <div class="flex flex-col items-center justify-start pt-20 text-center opacity-90">
+                                <span class="material-icons text-6xl text-gray-600 mb-4">
+                                    model_training
+                                </span>
+                                <p class="text-gray-400 text-lg mb-2">
+                                    等待模型计算
+                                </p>
+                                <p class="text-gray-600">
+                                    请选择模型并输入参数后开始预测
+                                </p>
+                            </div>
+                        </div>
                         
+                        <!-- 加载中 -->
+                        <div id="loading-container" class="hidden">
+                            <div class="flex flex-col items-center justify-center h-[420px]">
+                                <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-cyan-500 mb-4"></div>
+                                <p class="text-cyan-400 text-lg">计算中，请稍候…</p>
+                            </div>
+                        </div>
+
                         <!-- 结果显示 -->
                         <div id="result-container" class="hidden">
-                            <div class="bg-slate-800 p-6 rounded-lg border border-blue-900 mb-6">
-                                <h3 class="text-cyan-400 text-lg font-bold mb-3">预测结果</h3>
-                                <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-800/40 p-6 rounded-lg border border-white/10 mb-6">
+                                <h3 class="text-cyan-400 text-lg font-bold mb-4">预测结果</h3>
+                                <div class="grid grid-cols-3 gap-6">
                                     <div>
                                         <p class="text-gray-400">模型类型</p>
                                         <p id="result-model" class="text-white text-xl font-bold">-</p>
@@ -463,29 +976,21 @@
                                         <p class="text-gray-400">预测值</p>
                                         <p id="result-value" class="text-white text-xl font-bold">-</p>
                                     </div>
+                                    <div>
+                                        <p class="text-gray-400">曲风分类</p>
+                                        <p id="result-style" class="text-white text-xl font-bold">-</p>
+                                    </div>
                                 </div>
                             </div>
-                            
-                            <!-- 结果图表 -->
-                            <div class="chart-container h-[300px]">
+
+                            <!-- 曲风不匹配警告 -->
+                            <div id="style-warning" class="hidden bg-yellow-900/50 border border-yellow-600 text-yellow-200 p-3 rounded mb-4 text-sm flex items-center">
+                                <span class="material-icons mr-2 text-yellow-400">warning</span>
+                                <span>注意：当前结果曲风类型 (<span id="current-style-val" class="font-bold"></span>) 与筛选条件不符。</span>
+                            </div>
+
+                             <div class="chart-container h-[320px]">
                                 <canvas id="resultChart"></canvas>
-                            </div>
-                        </div>
-                        
-                        <!-- 加载中状态 -->
-                        <div id="loading-container" class="hidden">
-                            <div class="flex flex-col items-center justify-center h-[400px]">
-                                <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-cyan-500 mb-4"></div>
-                                <p class="text-cyan-400 text-lg">计算中，请稍候...</p>
-                            </div>
-                        </div>
-                        
-                        <!-- 初始状态 -->
-                        <div id="initial-container">
-                            <div class="flex flex-col items-center justify-center h-[400px] text-center">
-                                <span class="material-icons text-6xl text-gray-600 mb-4">model_training</span>
-                                <p class="text-gray-400 text-lg mb-2">请在左侧选择模型并输入参数</p>
-                                <p class="text-gray-600">计算结果将在此处显示</p>
                             </div>
                         </div>
                     </div>
@@ -511,440 +1016,12 @@
     </div>
 
     <!-- 引入JS文件 -->
-    <script src="js/earth.js"></script>
-    <script src="js/index.js"></script>
+    <script src="js/MapInteraction.js"></script>
+    <script src="js/CalculationService.js"></script>
+    <script src="js/index.js?v=2"></script>
     
     <script>
-        // 全局变量
-        let currentPage = 'page1';
-        let floodChart = null;
-        let fitChart = null;
-        let resultChart = null;
-        let selectedCaseInfo = null;
-        
-        // 模型预测相关变量
-        let selectedModel = null;
-        let modelChart = null;
-        
-        // 页面导航函数
-        function showPage(pageId) {
-            // 隐藏所有页面
-            document.querySelectorAll('.page-content').forEach(page => {
-                page.classList.add('hidden');
-            });
-            
-            // 显示选中页面
-            document.getElementById(pageId).classList.remove('hidden');
-            currentPage = pageId;
-            
-            // 更新底部导航激活状态
-            document.querySelectorAll('.bottom-nav a').forEach(link => {
-                link.classList.remove('nav-active');
-            });
-            
-            // 激活当前页面的导航按钮
-            document.querySelector(`.bottom-nav a[onclick="showPage('${pageId}')"]`).classList.add('nav-active');
-        }
-        
-        // 模型选择函数
-        function selectModel(modelType) {
-            // 更新选中的模型
-            selectedModel = modelType;
-            
-            // 更新UI，高亮显示选中的模型
-            document.querySelectorAll('.model-option > div').forEach(div => {
-                div.classList.remove('border-cyan-500');
-                div.classList.add('border-blue-900');
-            });
-            
-            // 获取当前选中的元素并高亮
-            const selectedElement = document.querySelector(`.model-option[onclick="selectModel('${modelType}')"] > div`);
-            if (selectedElement) {
-                selectedElement.classList.remove('border-blue-900');
-                selectedElement.classList.add('border-cyan-500');
-            }
-            
-            console.log(`已选择模型: ${modelType}`);
-        }
-        
-        // 计算模型函数
-        async function calculateModel() {
-            // 检查是否选择了模型
-            if (!selectedModel) {
-                alert('请先选择一个预测模型');
-                return;
-            }
-            
-            // 获取输入参数
-            const height = document.getElementById('height').value;
-            const width = document.getElementById('width').value;
-            const volume = document.getElementById('volume').value;
-            const material = document.getElementById('material').value;
-            
-            // 验证输入
-            if (!height || !width || !volume) {
-                alert('请输入所有必要参数');
-                return;
-            }
-            
-            // 显示加载状态
-            document.getElementById('initial-container').classList.add('hidden');
-            document.getElementById('result-container').classList.add('hidden');
-            document.getElementById('loading-container').classList.remove('hidden');
-            
-            try {
-                // 调用API
-                const response = await fetch(`${API_BASE}/models/calculate`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        model: selectedModel,
-                        parameters: {
-                            height: parseFloat(height),
-                            width: parseFloat(width),
-                            volume: parseFloat(volume),
-                            material: material
-                        }
-                    })
-                });
-                
-                // 解析响应
-                const data = await response.json();
-                
-                // 检查是否有错误
-                if (data.error) {
-                    alert(`计算错误: ${data.error}`);
-                    document.getElementById('loading-container').classList.add('hidden');
-                    document.getElementById('initial-container').classList.remove('hidden');
-                    return;
-                }
-                
-                // 显示结果
-                document.getElementById('loading-container').classList.add('hidden');
-                document.getElementById('result-container').classList.remove('hidden');
-                
-                // 更新结果文本
-                document.getElementById('result-model').textContent = getModelDisplayName(selectedModel);
-                document.getElementById('result-value').textContent = formatResult(data.result, selectedModel);
-                
-                // 如果有图表数据，更新图表
-                if (data.chart_data || data.fit_data) {
-                    updateResultChart(data);
-                }
-            } catch (error) {
-                console.error('计算错误:', error);
-                alert('计算过程中发生错误，请稍后重试');
-                document.getElementById('loading-container').classList.add('hidden');
-                document.getElementById('initial-container').classList.remove('hidden');
-            }
-        }
-        
-        // 获取模型显示名称
-        function getModelDisplayName(modelType) {
-            const modelNames = {
-                'peak_flow': '峰值流量预测',
-                'breach_time': '溃决历时预测',
-                'VANRIJN': 'Van Rijn模型',
-                'BREACH': 'BREACH模型',
-                'CHEN': 'CHEN模型',
-                'DAMBRK': 'DAMBRK模型',
-                'MPM': 'MPM模型',
-                'SMART': 'SMART模型',
-                'WANG': 'WANG模型',
-                'YANG': 'YANG模型'
-            };
-            
-            return modelNames[modelType] || modelType;
-        }
-        
-        // 格式化结果
-        function formatResult(result, modelType) {
-            if (modelType === 'peak_flow') {
-                return `${result.toFixed(2)} m³/s`;
-            } else if (modelType === 'breach_time') {
-                return `${result.toFixed(2)} 小时`;
-            } else {
-                return result.toFixed(4);
-            }
-        }
-        
-        // 更新结果图表
-        function updateResultChart(data) {
-            const ctx = document.getElementById('resultChart').getContext('2d');
-            
-            // 如果已有图表，销毁它
-            if (modelChart) {
-                modelChart.destroy();
-            }
-            
-            // 准备图表数据
-            let chartData = {
-                labels: [],
-                datasets: [{
-                    label: '预测结果',
-                    data: [],
-                    borderColor: 'rgba(0, 191, 255, 1)',
-                    backgroundColor: 'rgba(0, 191, 255, 0.1)',
-                    borderWidth: 2,
-                    fill: true,
-                    tension: 0.4
-                }]
-            };
-            
-            // 使用API返回的数据
-            if (data.chart_data) {
-                chartData.labels = data.chart_data.x;
-                chartData.datasets[0].data = data.chart_data.y;
-            } else if (data.fit_data) {
-                chartData.labels = data.fit_data.x;
-                chartData.datasets[0].data = data.fit_data.y;
-            }
-            
-            // 创建图表
-            modelChart = new Chart(ctx, {
-                type: 'line',
-                data: chartData,
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: {
-                            grid: {
-                                color: 'rgba(255, 255, 255, 0.1)'
-                            },
-                            ticks: {
-                                color: 'rgba(255, 255, 255, 0.7)'
-                            }
-                        },
-                        y: {
-                            grid: {
-                                color: 'rgba(255, 255, 255, 0.1)'
-                            },
-                            ticks: {
-                                color: 'rgba(255, 255, 255, 0.7)'
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            labels: {
-                                color: 'rgba(255, 255, 255, 0.7)'
-                            }
-                        },
-                        tooltip: {
-                            mode: 'index',
-                            intersect: false
-                        }
-                    }
-                }
-            });
-        }
-        
-        // 页面加载完成后初始化应用
-        document.addEventListener('DOMContentLoaded', async function() {
-            console.log('DOM Content Loaded');
-            
-            // 显示页面1
-            showPage('page1');
-            
-            // 初始化图表
-            initializeCharts();
-            
-            // 等待一小段时间确保容器完全渲染
-            setTimeout(async () => {
-                console.log('Initializing Earth...');
-                const globeContainer = document.getElementById('globe-container');
-                const earthCanvas = document.getElementById('earth-canvas');
-                
-                if (globeContainer && earthCanvas) {
-                    console.log('Container and canvas found, dimensions:', {
-                        container: {
-                            width: globeContainer.clientWidth,
-                            height: globeContainer.clientHeight
-                        },
-                        canvas: {
-                            width: earthCanvas.clientWidth,
-                            height: earthCanvas.clientHeight
-                        }
-                    });
-                    
-                    try {
-                        // 初始化3D地球
-                        initEarth();
-                        console.log('Earth initialized successfully');
-                        
-                        // 添加标记点
-                        setTimeout(() => {
-                            showAllCaseMarkers();
-                            console.log('Markers added successfully');
-                        }, 1000);
-                    } catch (error) {
-                        console.error('Error initializing Earth:', error);
-                    }
-                } else {
-                    console.error('Globe container or canvas not found');
-                }
-                
-                // 加载案例数据
-                loadCaseData();
-            }, 1000);
-        });
-        
-        // 初始化图表
-        function initializeCharts() {
-            // 检查图表是否已经存在，如果存在则先销毁
-            if (floodChart) {
-                floodChart.destroy();
-            }
-            
-            // 初始化大坝监测图表
-            const damChartCtx = document.getElementById('damChart').getContext('2d');
-            floodChart = new Chart(damChartCtx, {
-                type: 'line',
-                data: {
-                    labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
-                    datasets: [{
-                        label: '水位 (m)',
-                        data: [65, 68, 70, 72, 74, 71],
-                        borderColor: 'rgba(0, 191, 255, 1)',
-                        backgroundColor: 'rgba(0, 191, 255, 0.1)',
-                        borderWidth: 2,
-                        fill: true,
-                        tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        x: {
-                            grid: {
-                                color: 'rgba(255, 255, 255, 0.1)'
-                            },
-                            ticks: {
-                                color: 'rgba(255, 255, 255, 0.7)'
-                            }
-                        },
-                        y: {
-                            grid: {
-                                color: 'rgba(255, 255, 255, 0.1)'
-                            },
-                            ticks: {
-                                color: 'rgba(255, 255, 255, 0.7)'
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            labels: {
-                                color: 'rgba(255, 255, 255, 0.7)'
-                            }
-                        },
-                        tooltip: {
-                            mode: 'index',
-                            intersect: false
-                        }
-                    }
-                }
-            });
-        }
-        
-        // 加载案例数据
-        async function loadCaseData() {
-            try {
-                const response = await fetch(`${API_BASE}/cases`);
-                if (!response.ok) {
-                    throw new Error('Failed to fetch case data');
-                }
-                
-                const data = await response.json();
-                caseData = data.cases || [];
-                console.log('Case data loaded:', caseData);
-                
-                // 更新UI
-                updateCaseUI();
-            } catch (error) {
-                console.error('Error loading case data:', error);
-            }
-        }
-        
-        // 更新案例UI
-        function updateCaseUI() {
-            // 这里可以添加更新UI的代码
-        }
-        
-        // 显示所有案例标记
-        async function showAllCaseMarkers() {
-            try {
-                const response = await fetch(`${API_BASE}/locations`);
-                if (!response.ok) {
-                    throw new Error('Failed to fetch locations');
-                }
-                
-                const data = await response.json();
-                allLocations = data.locations || [];
-                
-                // 添加标记点
-                allLocations.forEach(location => {
-                    addMarker(location.Lat, location.Lon, 0xff0000, location.Name);
-                });
-                
-                console.log('All markers added:', allLocations.length);
-            } catch (error) {
-                console.error('Error showing case markers:', error);
-                
-                // 添加一些默认标记点
-                addMarker(30.9810, 102.0250, 0xff0000, '丹巴梅龙沟');
-                addMarker(29.5909, 102.1797, 0x00ff00, '泸定县烂田湾');
-                addMarker(31.8467, 104.4272, 0xffff00, '唐家山堰塞坝');
-            }
-        }
-        
-        // 搜索地点
-        function searchLocation() {
-            const searchTerm = document.getElementById('location-search').value.trim();
-            if (!searchTerm) return;
-            
-            const foundLocation = searchAndZoomToLocation(searchTerm);
-            if (!foundLocation) {
-                alert(`未找到包含 "${searchTerm}" 的地点`);
-            }
-        }
-        
-        // 全屏切换
-        document.getElementById('fullscreen-btn').addEventListener('click', function() {
-            toggleFullScreen();
-        });
-        
-        // 全屏切换函数
-        function toggleFullScreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(err => {
-                    console.error(`Error attempting to enable full-screen mode: ${err.message}`);
-                });
-            } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                }
-            }
-        }
-        
-        // 刷新数据
-        function refreshData() {
-            loadCaseData();
-        }
-        
-        // 显示帮助信息
-        function showHelp() {
-            alert('溃坝过程预测系统使用帮助：\n\n1. 大坝监测页面：查看大坝地理位置和监测数据\n2. 模型预测页面：选择模型并输入参数进行预测\n\n如需更多帮助，请参阅系统文档。');
-        }
-        
-        // 切换设置
-        function toggleSettings() {
-            alert('系统设置功能正在开发中，敬请期待！');
-        }
+        // Inline scripts have been moved to js/index.js
     </script>
 </body>
 </html>
